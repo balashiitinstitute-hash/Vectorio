@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     const bytes = Buffer.from(await image.arrayBuffer());
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const model = process.env.GEMINI_VISION_MODEL || "gemini-2.5-flash-lite";
-    const request = {
+    const geminiRequest = {
       model,
       contents: [{
         role: "user",
@@ -77,7 +77,7 @@ Write the final prompt as clear instructions to edit the uploaded image itself, 
     let result;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        result = await ai.models.generateContent(request);
+        result = await ai.models.generateContent(geminiRequest);
         break;
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
