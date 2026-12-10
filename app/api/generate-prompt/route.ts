@@ -23,10 +23,10 @@ export async function POST(request: NextRequest) {
     if (!["image/png", "image/jpeg", "image/webp"].includes(image.type)) return NextResponse.json({ error: "Only PNG, JPG, and WEBP images are supported." }, { status: 400 });
     if (image.size > 10 * 1024 * 1024) return NextResponse.json({ error: "Image must be 10 MB or smaller." }, { status: 400 });
     if (!allowedTypes.includes(vectorType)) return NextResponse.json({ error: "Please select a valid service." }, { status: 400 });
-    // Deterministic locked prompts prevent stale database guidance or model
-    // rewriting from weakening source fidelity for these two styles.
-    if (vectorType === "line-drawing" || vectorType === "vector-illustration") {
-      return NextResponse.json({ prompt: DEFAULT_PROMPTS[vectorType] });
+    // Keep Line Drawing deterministic. Vector Illustration uses the vision
+    // model to append image-aware context to the strict source-preservation rules.
+    if (vectorType === "line-drawing") {
+      return NextResponse.json({ prompt: DEFAULT_PROMPTS["line-drawing"] });
     }
     if (!process.env.GEMINI_API_KEY) return NextResponse.json({ error: "GEMINI_API_KEY is missing from Vercel Environment Variables. Add a Gemini API key with free-tier access." }, { status: 503 });
 
